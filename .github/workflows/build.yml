@@ -1,0 +1,36 @@
+name: Build EvroLegit APK
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Установить Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Установить Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Установить платформу Android 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Установить Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Собрать APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Сохранить APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EvroLegit-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
